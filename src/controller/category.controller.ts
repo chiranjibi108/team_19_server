@@ -14,6 +14,7 @@ import {
   deleteFileFormCloud,
   uploadFileToCloud,
 } from "../utils/cloudinary.util.js";
+import { pagination } from "../utils/pagination.utils.js";
 
 const upload_folder = "/categories";
 
@@ -52,9 +53,9 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
   const categories = await Category.find(filter).skip(skip).limit(page_limit);
   const totalCounts = await Category.countDocuments(filter);
   //10.1=>11
-   const total_pages = Math.ceil(totalCounts / page_limit);
-  const next_page = current_page < total_pages ? current_page + 1 : null;
-  const prev_page = current_page > 1 ? current_page - 1 : null;
+  //  const total_pages = Math.ceil(totalCounts / page_limit);
+  // const next_page = current_page < total_pages ? current_page + 1 : null;
+  // const prev_page = current_page > 1 ? current_page - 1 : null;
 
 
   //   res.status(200).json({
@@ -66,13 +67,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
   sendSuccessResponse(res, {
     data: {
        data:categories,
-       pagination:{
-          total: totalCounts,
-        current_page,
-        total_pages,
-        next_page,
-        prev_page,
-       }
+       pagination:pagination({ current_page,page_limit,totalCounts}),
     },
     message: "Categories fetched successfully",
     statusCode: 200,

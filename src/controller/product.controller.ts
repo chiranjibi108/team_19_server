@@ -16,6 +16,7 @@ import Product from '../models/product.model.js';
 import { sendSuccessResponse } from '../utils/sendSuccessRes.util.js';
 import mongoose from "mongoose";
 import CustomError from "../utils/customError.util.js";
+import { pagination } from "../utils/pagination.utils.js";
 
 //Product images Cloudinary folder
 const upload_folder = "/products";
@@ -327,33 +328,76 @@ export const getFeatured = asyncHandler(
 export const getAllProducts = asyncHandler(
    async (req:Request,res:Response)=>{
         
-        const page = Math.max(Number(req.query.page) || 1,1);
-        const limit = Math.max(Number(req.query.limit) || 10,1);
-        const skip = (page-1)*limit;
+        const filter:any={};
+        const {
+          query,
+          minPrice,
+          maxPrice,
+          category,
+          brand,
+          page=1,
+          limit=10,
+        } = req.query;
 
-        const [products,total] = await Promise.all([
-           Product.find()
-             .populate("brand")
-             .populate("category")
-             .sort({createdAt:-1})
-             .skip(skip)
-             .limit(limit),
+      const page_limit = Number(limit);
+      const current_page = Number(page);
+      const skip=(current_page-1)*page_limit;
 
-             Product.countDocuments(),
-        ]);
+      //Search by name and description
+      if(query) {
+         filter.$or=[
+            {
+               name:{
+                 $regex:query,
+                 $option:"i",
+               },
+            },
+            {
+              description:{
+                 $regex:query,
+                 $options:"i",
+              },
+            },
+         ];
+      }
 
-        sendSuccessResponse(res,{
-           message:"Products fetched successfully",
-           statusCode:200,
-           data:{
-              products,
-              total,
-              page,
-              limit,
-              totalPages:Math.ceil(total/limit),
-           },
-        });
-   },
+      //Filter by category
+      if(category){
+         filter.category=category;
+      }
+      //Filter by brand
+      if(brand){
+         filter.brand=brand;
+      }
+      //Filter by minimum and maximum price
+      // Price filtering
+  if (minPrice !== undefined && minPrice !== "") {
+     filter.price = {
+        ...filter.price,
+        $gte: Number(minPrice),
+      };
+   }
+
+   if (maxPrice !== undefined && maxPrice !== "") {
+      filter.price = {
+         ...filter.price,
+        $lte: Number(maxPrice),
+      };
+    }
+
+        const products = await Product.find(filter).skip(skip).limit(page_limit);
+        const totalCounts = await Product.countDocuments(filter);
+
+
+         sendSuccessResponse(res, {
+                message: "products fetched",
+                statusCode: 200,
+                data: {
+                      data: products,
+                      pagination: pagination({ current_page, page_limit, totalCounts }),
+                    },
+               });
+      },
 );
 
 //! 9. GET PRODUCT BY ID

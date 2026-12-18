@@ -964,12 +964,12 @@ export const changePassword = asyncHandler(async (req, res) => {
   const { old_password, new_password } = req.body;
   const { email, _id } = req.user; //?form authentication middleware =>req.user={}
 
-  if (!old_password) {
-    throw new CustomError("old_password is required", 400);
-  }
-  if (!new_password) {
-    throw new CustomError("new_password is required", 400);
-  }
+  // if (!old_password) {
+  //   throw new CustomError("old_password is required", 400);
+  // }
+  // if (!new_password) {
+  //   throw new CustomError("new_password is required", 400);
+  // }
 
   //*find user by email
   const user = await User.findOne({ email, _id });
