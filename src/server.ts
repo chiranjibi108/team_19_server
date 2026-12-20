@@ -6,6 +6,9 @@ import ENV_CONFIG from './config/env.config.js';
 import { verifySMTPConnection } from "./config/nodemailer.config.js";
 import { sendEmail } from "./utils/nodemailer.util.js";
 
+import dns from "node:dns";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 const PORT = ENV_CONFIG.PORT;
 const DB_URI = ENV_CONFIG.DB_URI;
 

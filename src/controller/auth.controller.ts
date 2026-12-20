@@ -843,6 +843,7 @@ import {
   loginDetectedEmailTemplate,
 } from "../templates/authEmail.templates.js";
 import crypto from "crypto";
+import { uploadFileToCloud } from "../utils/cloudinary.util.js";
 
 const folder = "/profile_images";
 
